@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TV Shows | MyFlix</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background-color: #111;
+      color: #fff;
+    }
+    header {
+      background-color: #141414;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    header h1 {
+      font-size: 24px;
+      color: #e50914;
+      margin: 0;
+    }
+    .tv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    .tv-show {
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      border-radius: 8px;
+      transition: transform 0.3s ease;
+    }
+    .tv-show img {
+      width: 100%;
+      border-radius: 8px;
+      transition: transform 0.3s ease;
+    }
+    .tv-show:hover img {
+      transform: scale(1.1);
+    }
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 10000;
+      left: 0; top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.85);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      position: relative;
+      width: 80%;
+      max-width: 900px;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .modal-content iframe {
+      width: 100%;
+      height: 500px;
+    }
+    .close {
+      position: absolute;
+      top: 10px; right: 20px;
+      font-size: 30px;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>MyFlix - TV Shows</h1>
+  <nav>
+        <a href="Home.html">Home</a>
+        <a href="tvshows.html">TV Shows</a>
+        <a href="my list.html">My List</a>
+      </nav>
+    </div>
+  </header>
+
+
+<div class="tv-grid" id="tvGrid">
+  <!-- TV Shows will be inserted here -->
+</div>
+
+<!-- Modal -->
+<div class="modal" id="trailerModal">
+  <div class="modal-content">
+    <span class="close" id="closeModal">&times;</span>
+    <iframe id="trailerFrame" src="" frameborder="0" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+const tvShows = [
+  { title: "Breaking Bad", img: "https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg", trailer: "https://www.youtube.com/embed/HhesaQXLuRY" },
+  { title: "Stranger Things", img: "https://image.tmdb.org/t/p/w500/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg", trailer: "https://www.youtube.com/embed/b9EkMc79ZSU" },
+  { title: "Money Heist", img: "https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg", trailer: "https://www.youtube.com/embed/hMANIarjT50" },
+  { title: "The Witcher", img: "https://image.tmdb.org/t/p/w500/zrPpUlehQaBf8YX2NrVrKK8IEpf.jpg", trailer: "https://www.youtube.com/embed/ndl1W4ltcmg" },
+  { title: "The Boys", img: "https://image.tmdb.org/t/p/w500/stTEycfG9928HYGEISBFaG1ngjM.jpg", trailer: "https://www.youtube.com/embed/MaOqmG1Zbcs" },
+  { title: "Game of Thrones", img: "https://image.tmdb.org/t/p/w500/u3bZgnGQ9T01sWNhyveQz0wH0Hl.jpg", trailer: "https://www.youtube.com/embed/BpJYNVhGf1s" },
+  { title: "Loki", img: "https://image.tmdb.org/t/p/w500/kEl2t3OhXc3Zb9FBh1AuYzRTgZp.jpg", trailer: "https://www.youtube.com/embed/nW948Va-l10" },
+  { title: "Dark", img: "https://image.tmdb.org/t/p/w500/apbrbWs8M9lyOpJYU5WXrpFbk1Z.jpg", trailer: "https://www.youtube.com/embed/rrwycJ08PSA" },
+  { title: "The Mandalorian", img: "https://image.tmdb.org/t/p/w500/sWgBv7LV2PRoQgkxwlibdGXKz1S.jpg", trailer: "https://www.youtube.com/embed/aOC8E8z_ifw" },
+  { title: "House of the Dragon", img: "https://image.tmdb.org/t/p/w500/1X4h40fcB4WWUmIBK0auT4zRBAV.jpg", trailer: "https://www.youtube.com/embed/DotnJ7tTA34" },
+  { title: "Peaky Blinders", img: "https://image.tmdb.org/t/p/w500/bGZn5RVzMMXju4ev7xbl1aLdXqq.jpg", trailer: "https://www.youtube.com/embed/oVzVdvGIC7U" },
+  { title: "The Umbrella Academy", img: "https://image.tmdb.org/t/p/w500/scZlQQYnDVlnpxFTxaIv2g0BWnL.jpg", trailer: "https://www.youtube.com/embed/0DAmWHxeoKw" },
+  { title: "The Last of Us", img: "https://image.tmdb.org/t/p/w500/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg", trailer: "https://www.youtube.com/embed/uLtkt8BonwM" },
+  { title: "WandaVision", img: "https://image.tmdb.org/t/p/w500/glKDfE6btIRcVB5zrjspRIs4r52.jpg", trailer: "https://www.youtube.com/embed/sj9J2ecsSpo" },
+  { title: "Chernobyl", img: "https://image.tmdb.org/t/p/w500/hlLXt2tOPT6RRnjiUmoxyG1LTFi.jpg", trailer: "https://www.youtube.com/embed/s9APLXM9Ei8" },
+  { title: "Squid Game", img: "https://image.tmdb.org/t/p/w500/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg", trailer: "https://www.youtube.com/embed/oqxAJKy0ii4" },
+  { title: "Vikings", img: "https://image.tmdb.org/t/p/w500/bQLrHIRNEkE3PdIWQrZHynQZazu.jpg", trailer: "https://www.youtube.com/embed/9GgxinPwAGc" },
+  { title: "Friends", img: "https://image.tmdb.org/t/p/w500/f496cm9enuEsZkSPzCwnTESEK5s.jpg", trailer: "https://www.youtube.com/embed/IEEbUzffzrk" },
+  { title: "Arrow", img: "https://image.tmdb.org/t/p/w500/gKG5QGz5Ngf8fgWpBsWtlg5L2SF.jpg", trailer: "https://www.youtube.com/embed/hTv13EjlLNg" },
+  { title: "Supernatural", img: "https://image.tmdb.org/t/p/w500/KoYWXbnYuS3b0GyQPkbuexlVK9.jpg", trailer: "https://www.youtube.com/embed/t-775JyzDTk" },
+  { title: "The Flash", img: "https://image.tmdb.org/t/p/w500/lJA2RCMfsWoskqlQhXPSLFQGXEJ.jpg", trailer: "https://www.youtube.com/embed/Yj0l7iGKh8g" },
+  { title: "Lucifer", img: "https://image.tmdb.org/t/p/w500/ekZobS8isE6mA53RAiGDG93hBxL.jpg", trailer: "https://www.youtube.com/embed/X4bF_quwNtw" },
+  { title: "The 100", img: "https://image.tmdb.org/t/p/w500/wBzNjurA8ijJPF21Ggs9nbviIzi.jpg", trailer: "https://www.youtube.com/embed/aDrsItJ_HU4" },
+  { title: "The Office", img: "https://image.tmdb.org/t/p/w500/qWnJzyZhyy74gjpSjIXWmuk0ifX.jpg", trailer: "https://www.youtube.com/embed/tNcDHWpselE" }
+];
+
+// Display TV Shows
+const tvGrid = document.getElementById("tvGrid");
+tvShows.forEach(show => {
+  const div = document.createElement("div");
+  div.classList.add("tv-show");
+  div.innerHTML = `<img src="${show.img}" alt="${show.title}" title="${show.title}">`;
+  div.addEventListener("click", () => openTrailer(show.trailer));
+  tvGrid.appendChild(div);
+});
+
+// Modal Functions
+const modal = document.getElementById("trailerModal");
+const trailerFrame = document.getElementById("trailerFrame");
+const closeModal = document.getElementById("closeModal");
+
+function openTrailer(url) {
+  trailerFrame.src = url;
+  modal.style.display = "flex";
+}
+
+closeModal.addEventListener("click", () => {
+  trailerFrame.src = "";
+  modal.style.display = "none";
+});
+
+window.addEventListener("click", (e) => {
+  if (e.target === modal) {
+    trailerFrame.src = "";
+    modal.style.display = "none";
+  }
+});
+</script>
+
+</body>
+</html>

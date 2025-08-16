@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My List - MyFlix</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background-color: #111;
+      color: #fff;
+    }
+
+    header {
+      padding: 10px 20px;
+      background-color: #141414;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.8em;
+      margin: 0;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      margin: 0 10px;
+      font-size: 1em;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #e50914;
+    }
+
+    nav {
+      display: flex;
+      gap: 15px;
+    }
+
+    section {
+      padding: 20px;
+    }
+
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+    }
+
+    .movie img {
+      width: 100%;
+      border-radius: 10px;
+      transition: transform 0.3s ease;
+    }
+
+    .movie img:hover {
+      transform: scale(1.05);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <h1>❤️ My List</h1>
+      <nav>
+        <a href="Home.html">Home</a>
+        <a href="tvshows.html">TV Shows</a>
+        <a href="movies.html">Movies</a>
+        <a href="my list.html">My List</a>
+      </nav>
+    </div>
+  </header>
+
+  <section>
+    <h2>📺 Your Favorite Movies</h2>
+    <div id="favoritesContainer" class="movies-grid"></div>
+  </section>
+
+  <script>
+    const imageBaseUrl = "https://image.tmdb.org/t/p/w500";
+
+    function getFavorites() {
+      return JSON.parse(localStorage.getItem("favorites")) || [];
+    }
+
+    function removeFavorite(movieId) {
+      let favorites = getFavorites();
+      favorites = favorites.filter(m => m.id !== movieId);
+      localStorage.setItem("favorites", JSON.stringify(favorites));
+      loadFavorites(); // Refresh list
+    }
+
+    function loadFavorites() {
+      const favorites = getFavorites();
+      const container = document.getElementById("favoritesContainer");
+      container.innerHTML = "";
+
+      if (favorites.length === 0) {
+        container.innerHTML = "<p style='text-align:center;'>No favorites yet. Go back and ❤️ some movies!</p>";
+        return;
+      }
+
+      favorites.forEach(movie => {
+        if (movie.poster_path) {
+          const movieCard = document.createElement("div");
+          movieCard.className = "movie";
+          movieCard.innerHTML = `
+            <img src="${imageBaseUrl + movie.poster_path}" alt="${movie.title}" title="${movie.title}" />
+            <div style="text-align:center; margin-top:5px;">
+              <span 
+                style="cursor:pointer; font-size: 20px; color: red;" 
+                onclick='removeFavorite(${movie.id})'>🗑️ Remove</span>
+            </div>
+          `;
+          container.appendChild(movieCard);
+        }
+      });
+    }
+
+    loadFavorites();
+  </script>
+
+</body>
+</html>

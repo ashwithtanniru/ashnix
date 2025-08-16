@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MyFlix - Movies</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background-color: #111;
+      color: #fff;
+    }
+
+    header {
+      padding: 10px 20px;
+      background-color: #141414;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.8em;
+      margin: 0;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      margin: 0 10px;
+      font-size: 1em;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #e50914;
+    }
+
+    #searchInput {
+      width: 90%;
+      padding: 10px;
+      margin: 20px auto;
+      display: block;
+      border-radius: 5px;
+      border: none;
+      font-size: 1em;
+    }
+
+    section {
+      padding: 20px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+    }
+
+    .movie img {
+      width: 100%;
+      border-radius: 10px;
+      transition: transform 0.3s ease;
+    }
+
+    .movie img:hover {
+      transform: scale(1.05);
+      cursor: pointer;
+    }
+
+    nav {
+      display: flex;
+      gap: 15px;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    /* Banner Row Styles */
+    .banner-row {
+      display: flex;
+      overflow-x: auto;
+      gap: 15px;
+      padding: 10px 0;
+    }
+
+    .banner-row::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .banner-row::-webkit-scrollbar-thumb {
+      background: #444;
+      border-radius: 4px;
+    }
+
+    .banner-item {
+      flex-shrink: 0;
+      width: 300px;
+    }
+
+    .banner-item img {
+      width: 100%;
+      height: 170px;
+      border-radius: 10px;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .banner-item img:hover {
+      transform: scale(1.05);
+      cursor: pointer;
+    }
+
+    .banner-title {
+      text-align: center;
+      font-size: 0.95em;
+      margin-top: 5px;
+      color: #ddd;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <h1>🎬 MyFlix</h1>
+      <nav>
+        <a href="Home.html">Home</a>
+        <a href="tvshows.html">TV Shows</a>
+        <a href="my list.html">My List</a>
+      </nav>
+    </div>
+  </header>
+
+  <input type="text" id="searchInput" placeholder="Search for a movie..." />
+
+  <!-- 🔥 Movie Banners Section -->
+  <section>
+    <h2>🎥 Featured Banners</h2>
+    <div class="banner-row" id="bannerRow"></div>
+  </section>
+
+  <!-- Trending Section -->
+  <section>
+    <h2>🔥 Trending Movies</h2>
+    <div id="movieContainer" class="movies-grid"></div>
+  </section>
+
+  <!-- Top Rated Section -->
+  <section>
+    <h2>⭐ Top Rated</h2>
+    <div id="topPicksContainer" class="movies-grid"></div>
+  </section>
+
+ <script>
+  const apiKey = "67b1e1dc89756b9640d56adf46af5183";
+  const imageBaseUrl = "https://image.tmdb.org/t/p/w500";
+
+  // Load favorites from localStorage
+  function getFavorites() {
+    return JSON.parse(localStorage.getItem("favorites")) || [];
+  }
+
+  function saveFavorites(favorites) {
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+  }
+
+  function isFavorite(movieId) {
+    const favorites = getFavorites();
+    return favorites.some(movie => movie.id === movieId);
+  }
+
+  function toggleFavorite(movie) {
+    let favorites = getFavorites();
+    if (isFavorite(movie.id)) {
+      favorites = favorites.filter(m => m.id !== movie.id);
+    } else {
+      favorites.push(movie);
+    }
+    saveFavorites(favorites);
+    loadAllMovies(); // refresh view
+  }
+
+  async function fetchMovies(url) {
+    const res = await fetch(url);
+    const data = await res.json();
+    return data.results || [];
+  }
+
+  function displayMovies(containerId, movies) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    movies.forEach(movie => {
+      if (movie.poster_path) {
+        const isFav = isFavorite(movie.id);
+        const movieCard = document.createElement('div');
+        movieCard.className = 'movie';
+        movieCard.innerHTML = `
+          <img src="${imageBaseUrl + movie.poster_path}" alt="${movie.title}" title="${movie.title}" />
+          <div style="text-align:center; margin-top:5px;">
+            <span 
+              style="cursor:pointer; font-size: 20px; color: ${isFav ? 'red' : 'white'}" 
+              onclick='toggleFavorite(${JSON.stringify(movie)})'>
+              ${isFav ? '❤️' : '🤍'}
+            </span>
+          </div>
+        `;
+        container.appendChild(movieCard);
+      }
+    });
+  }
+
+  async function loadBannerMovies() {
+    const bannerURL = `https://api.themoviedb.org/3/movie/now_playing?api_key=${apiKey}`;
+    const bannerMovies = await fetchMovies(bannerURL);
+    const bannerRow = document.getElementById('bannerRow');
+    bannerRow.innerHTML = '';
+
+    bannerMovies.forEach(movie => {
+      if (movie.backdrop_path) {
+        const bannerItem = document.createElement('div');
+        bannerItem.className = 'banner-item';
+        bannerItem.innerHTML = `
+          <img src="${imageBaseUrl + movie.backdrop_path}" alt="${movie.title}" title="${movie.title}" />
+          <div class="banner-title">${movie.title}</div>
+        `;
+        bannerRow.appendChild(bannerItem);
+      }
+    });
+  }
+
+  async function loadAllMovies() {
+    const trendingURL = `https://api.themoviedb.org/3/trending/movie/week?api_key=${apiKey}`;
+    const topRatedURL = `https://api.themoviedb.org/3/movie/top_rated?api_key=${apiKey}`;
+
+    const trendingMovies = await fetchMovies(trendingURL);
+    const topRatedMovies = await fetchMovies(topRatedURL);
+
+    displayMovies('movieContainer', trendingMovies);
+    displayMovies('topPicksContainer', topRatedMovies);
+
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        const query = searchInput.value.toLowerCase();
+        const filteredTrending = trendingMovies.filter(movie =>
+          movie.title && movie.title.toLowerCase().includes(query)
+        );
+        const filteredTop = topRatedMovies.filter(movie =>
+          movie.title && movie.title.toLowerCase().includes(query)
+        );
+        displayMovies('movieContainer', filteredTrending);
+        displayMovies('topPicksContainer', filteredTop);
+      });
+    }
+  }
+
+  loadAllMovies();
+  loadBannerMovies();
+</script>
